@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Alya AI Animation Studio — 3D</title>
+<style>
+:root{--pink:#ff77b7;--pink2:#ffe0ef;--ink:#302638;--muted:#806d7c;--panel:#fff;--bg:#fff5fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,-apple-system,Segoe UI,sans-serif}
+header{height:58px;padding:10px 14px;background:#fff;border-bottom:1px solid #f4dce9;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+.brand{font-weight:900;letter-spacing:.2px}.brand span{color:#e94f9a}.sub{font-size:11px;color:var(--muted)}
+main{max-width:1100px;margin:auto;padding:12px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.85fr);gap:12px}
+.panel{background:#fff;border:1px solid #f2dce8;border-radius:16px;overflow:hidden;box-shadow:0 5px 18px #8b46600c}
+.viewer{position:relative;min-height:440px;background:radial-gradient(circle at 50% 35%,#fff 0,#ffe8f3 62%,#f8d5e7 100%)}
+#stage{width:100%;height:100%;min-height:440px;display:block;touch-action:none}
+.overlay{position:absolute;left:12px;top:12px;background:#ffffffd9;border:1px solid #f3d4e5;border-radius:10px;padding:7px 10px;font-size:11px;color:#78566a}
+.viewerActions{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+.viewerActions button{width:36px;height:36px;padding:0;font-size:16px}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap;padding:10px;border-top:1px solid #f6e5ed}
+section{padding:13px;border-bottom:1px solid #f7e8ef}section:last-child{border:0}
+h2{font-size:14px;margin:0 0 10px}.muted{color:var(--muted);font-size:12px;line-height:1.45}
+.row{display:flex;gap:7px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+button,select,input{font:inherit}button{border:1px solid #f0c9dc;background:#fff7fb;color:#56394a;border-radius:10px;padding:9px 11px;cursor:pointer;font-weight:650}
+button:active{transform:scale(.98)}button.primary{background:var(--pink);border-color:var(--pink);color:#fff}button.active{background:#ffe0ef;border-color:#ed80b3;color:#a52e6c}
+button.small{padding:7px 9px;font-size:12px}
+label{display:block;font-size:12px;color:#73596a;margin:10px 0 5px}
+select,input[type=range]{width:100%}select{padding:9px;border:1px solid #efd3e1;border-radius:9px;background:white;color:var(--ink)}
+input[type=range]{accent-color:#ed69a8}
+.stat{display:flex;justify-content:space-between;font-size:11px;color:#8a7482;margin-top:5px}
+.tabs{display:flex;gap:6px;overflow:auto;padding:10px;border-bottom:1px solid #f6e5ed}
+.tab{white-space:nowrap}.hidden{display:none!important}
+.notice{background:#fff6dc;border:1px solid #f4df9e;padding:10px;border-radius:10px;font-size:12px;line-height:1.45;color:#6f5b28}
+footer{text-align:center;padding:15px;color:#987e8e;font-size:11px}
+@media(max-width:760px){main{display:flex;flex-direction:column;padding:8px;gap:9px}.viewer,#stage{min-height:390px}.panel{border-radius:13px}.viewer{order:0}.controls{order:1}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">🎀 ALYA <span>AI</span> ANIMATION STUDIO</div><div class="sub">3D VOXEL CHARACTER LAB · BETA 01</div></div><div class="sub">MOBILE READY</div></header>
+<main>
+<div class="panel">
+ <div class="viewer"><canvas id="stage"></canvas><div class="overlay">3D VIEWPORT · DRAG UNTUK PUTAR</div><div class="viewerActions"><button id="reset" title="Reset kamera">⟳</button><button id="home" title="Tampak depan">⌂</button></div></div>
+ <div class="toolbar">
+  <button class="primary" id="play">▶ Putar Animasi</button><button id="stop">■ Berhenti</button><button id="shot">📸 Simpan PNG</button><button id="saveProject">⬇ Simpan Project</button>
+ </div>
+</div>
+<div class="panel controls">
+ <div class="tabs"><button class="tab active" data-tab="character">Karakter</button><button class="tab" data-tab="face">Ekspresi</button><button class="tab" data-tab="pose">Pose</button><button class="tab" data-tab="scene">Scene</button></div>
+ <div id="character" class="tabcontent">
+  <section><h2>Karakter Utama — Alya</h2><p class="muted">Model voxel procedural pertama. Ciri khas Alya: rambut cokelat bergelombang, jepit X pink, headphone hati ungu, jaket pink-putih, kaos hati, rok hitam, dan sepatu pink-putih.</p>
+   <div class="row"><button class="small active" id="front">Depan</button><button class="small" id="side">Samping</button><button class="small" id="back">Belakang</button></div>
+  </section>
+  <section><h2>Kontrol Model</h2><label>Ukuran kepala</label><input id="headSize" type="range" min=".85" max="1.2" step=".01" value="1"><div class="stat"><span>Chibi</span><span id="headVal">1.00</span></div>
+  <label>Warna rambut</label><select id="hairColor"><option value="#75452f">Cokelat Alya</option><option value="#4b3028">Cokelat gelap</option><option value="#986347">Cokelat muda</option></select></section>
+ </div>
+ <div id="face" class="tabcontent hidden"><section><h2>Pilih Ekspresi</h2><div class="grid">
+ <button data-face="happy" class="active">😊 Senang</button><button data-face="surprised">😲 Kaget</button><button data-face="sad">🥺 Sedih</button><button data-face="angry">😠 Kesal</button><button data-face="mischief">😏 Usil</button><button data-face="love">😍 Baper</button></div><p class="muted" style="margin-top:9px">Ekspresi mengubah mata, alis, dan mulut model secara langsung.</p></section></div>
+ <div id="pose" class="tabcontent hidden"><section><h2>Pilih Pose</h2><div class="grid">
+ <button data-pose="idle" class="active">🧍 Berdiri</button><button data-pose="wave">👋 Melambaikan</button><button data-pose="cheer">🙌 Merayakan</button><button data-pose="think">🤔 Berpikir</button><button data-pose="sit">🪑 Duduk*</button><button data-pose="jump">✨ Melompat</button></div><p class="muted">*Pose duduk masih berupa pose pratinjau sederhana. Rig tubuh lanjutan akan ditambahkan pada tahap berikutnya.</p></section></div>
+ <div id="scene" class="tabcontent hidden"><section><h2>Pengaturan Scene</h2><label>Warna latar</label><select id="bg"><option value="#ffe8f3">Pink pastel</option><option value="#e7f1ff">Biru lembut</option><option value="#e9f5e7">Hijau mint</option><option value="#252338">Malam ungu</option><option value="#ffffff">Putih studio</option></select>
+ <label>Intensitas cahaya</label><input id="light" type="range" min=".5" max="2" step=".05" value="1.25"><div class="stat"><span>Soft</span><span id="lightVal">1.25</span></div>
+ <label>Rasio kamera</label><select id="ratio"><option value="portrait">9:16 · Shorts</option><option value="square">1:1 · Square</option><option value="landscape">16:9 · Landscape</option></select></section></div>
+ <section><h2>Status Studio</h2><div class="muted" id="status">Model Alya berhasil dimuat. Pilih ekspresi atau pose untuk mencoba.</div><div class="notice" style="margin-top:10px">Ini adalah prototipe 3D pertama. Simpan PNG dan Project sudah aktif. Export video MP4, rig tulang penuh, lip-sync, dan integrasi multi-speaker menjadi tahap pengembangan berikutnya.</div></section>
+</div>
+</main><footer>ALYA DAILY · ALYA AI ANIMATION STUDIO · 3D PROTOTYPE</footer>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const canvas=document.querySelector('#stage');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#ffe8f3');
+const camera=new THREE.PerspectiveCamera(32,1,.1,100);camera.position.set(0,3.2,8.5);camera.lookAt(0,1.65,0);
+scene.add(new THREE.HemisphereLight(0xffffff,0x9b6885,1.2));
+const key=new THREE.DirectionalLight(0xffffff,1.25);key.position.set(-4,7,6);key.castShadow=true;scene.add(key);
+const fill=new THREE.DirectionalLight(0xffb9d9,.65);fill.position.set(4,4,-4);scene.add(fill);
+const root=new THREE.Group();scene.add(root);
+const mat=(c,rough=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:rough});
+const M={skin:mat('#ffd4bd'),hair:mat('#75452f'),hair2:mat('#613824'),pink:mat('#ff83bb'),pink2:mat('#ffc1dc'),white:mat('#fff5f8'),black:mat('#24212b'),purple:mat('#a77aff'),shoe:mat('#ff9bc8'),eye:mat('#59301f'),dark:mat('#241b22'),gold:mat('#ffe17b')};
+const cubeGeo=new THREE.BoxGeometry(1,1,1);
+function cube(parent,x,y,z,sx,sy,sz,material){const m=new THREE.Mesh(cubeGeo,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function group(parent,x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g}
+const torso=group(root,0,1.42,0),head=group(root,0,2.78,0),arms=[],legs=[];
+function build(){
+ cube(root,0,.13,0,4,.18,3,mat('#ffffff'));
+ // legs and socks/shoes
+ for(let s of [-1,1]){let lg=group(root,s*.34,.64,0);legs.push(lg);cube(lg,0,-.05,0,.32,.75,.34,M.black);cube(lg,0,-.43,.08,.34,.22,.38,M.white);cube(lg,0,-.57,.22,.48,.22,.68,M.shoe);cube(lg,0,-.45,.53,.34,.08,.08,M.white);}
+ // skirt
+ cube(torso,0,-.45,0,1.2,.52,.72,M.black);
+ for(let i=-2;i<=2;i++)cube(torso,i*.22,-.7,0,.2,.18,.74,M.black);
+ // body shirt and jacket
+ cube(torso,0,.12,0,1.12,.95,.62,M.white);cube(torso,0,.18,.34,.3,.65,.08,M.pink);
+ cube(torso,0,.14,.395,.18,.18,.035,M.pink2);
+ for(let s of [-1,1]){
+  cube(torso,s*.48,.2,0,.3,.88,.72,M.pink);for(let j=0;j<3;j++)cube(torso,s*.48,.35-j*.22,.37,.31,.09,.035,M.white);
+  let ag=group(torso,s*.73,.47,0);arms.push(ag);cube(ag,0,-.25,0,.3,.62,.34,M.pink);cube(ag,0,-.52,.03,.31,.16,.35,M.white);cube(ag,0,-.64,.08,.25,.2,.25,M.skin);
+ }
+ // neck/head
+ cube(root,0,2.04,0,.36,.28,.34,M.skin);
+ cube(head,0,0,0,1.5,1.42,1.12,M.skin);
+ // hair cap and back hair
+ cube(head,0,.65,-.05,1.62,.38,1.2,M.hair);
+ cube(head,0,.18,-.62,1.5,1.12,.32,M.hair2);
+ for(let i=-3;i<=3;i++){cube(head,i*.2,-.42,-.62,.25,.55,.34,M.hair);if(Math.abs(i)%2===0)cube(head,i*.2,-.77,-.6,.24,.35,.36,M.hair2)}
+ // side curls
+ for(let s of [-1,1]){cube(head,s*.78,-.12,-.18,.28,.82,.42,M.hair);cube(head,s*.82,-.55,-.08,.3,.38,.42,M.hair2)}
+ // bangs
+ for(let i=-2;i<=2;i++)cube(head,i*.24,.34,.59,.29,.48,.18,M.hair);
+ // X hair clip
+ cube(head,-.48,.47,.71,.32,.09,.07,M.pink);cube(head,-.48,.47,.71,.09,.32,.08,M.pink);
+ // headphones headband and earcups
+ const band= new THREE.Mesh(new THREE.TorusGeometry(.72,.09,8,24,Math.PI),M.black);band.position.set(0,.38,-.05);band.rotation.x=Math.PI;head.add(band);
+ for(let s of [-1,1]){cube(head,s*.82,-.05,.02,.22,.48,.28,M.black);cube(head,s*.82,-.05,.18,.12,.2,.05,M.purple);cube(head,s*.82,-.05,.215,.07,.07,.03,M.pink)}
+ // eyes
+ for(let s of [-1,1]){cube(head,s*.34,-.02,.59,.22,.28,.08,M.white);cube(head,s*.34,-.04,.65,.12,.19,.045,M.eye);cube(head,s*.34,-.04,.68,.05,.08,.02,M.white);cube(head,s*.34,.18,.63,.3,.07,.07,M.hair2)}
+ // cheeks, mouth
+ for(let s of [-1,1])cube(head,s*.56,-.32,.6,.2,.09,.035,M.pink2);
+ const mouth=cube(head,0,-.39,.62,.22,.08,.05,M.dark);head.userData.mouth=mouth;
+}
+build();
+const floor=cube(scene,0,-.04,0,30,.08,30,mat('#f9e4ef'));floor.receiveShadow=true;
+let face='happy',pose='idle',playing=false,clock=new THREE.Clock(),t=0;
+function setFace(f){face=f;const mouth=head.userData.mouth;mouth.scale.set(.22,.08,.05);mouth.position.y=-.39;
+ const eyes=head.children.filter(o=>o.geometry===cubeGeo && o.position.y<.1 && o.position.z>.5);
+ if(f==='surprised'){mouth.scale.set(.16,.2,.05);mouth.position.y=-.4}
+ if(f==='sad'){mouth.scale.set(.2,.05,.05);mouth.position.y=-.34}
+ if(f==='angry'){mouth.scale.set(.22,.06,.05);mouth.position.y=-.4}
+ if(f==='mischief'){mouth.scale.set(.23,.045,.05);mouth.position.x=.06}
+ if(f==='love'){mouth.scale.set(.13,.12,.05)}
+ document.querySelectorAll('[data-face]').forEach(b=>b.classList.toggle('active',b.dataset.face===f));
+ document.querySelector('#status').textContent='Ekspresi Alya: '+f+'.';
+}
+function setPose(p){pose=p;arms.forEach((a,i)=>{a.rotation.z=0;a.rotation.x=0;if(p==='wave'&&i===1)a.rotation.z=-2.2;if(p==='cheer')a.rotation.z=i===0?2.6:-2.6;if(p==='think'&&i===1){a.rotation.z=-1.4;a.rotation.x=-.5}if(p==='jump')a.rotation.z=i===0?2.5:-2.5;if(p==='sit')a.rotation.z=i===0?.4:-.4});legs.forEach((l,i)=>{l.rotation.x=p==='jump'?(i?-.5:.5):p==='sit'?.8:0});document.querySelectorAll('[data-pose]').forEach(b=>b.classList.toggle('active',b.dataset.pose===p));document.querySelector('#status').textContent='Pose Alya: '+p+'.';}
+function resize(){const r=canvas.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);resize();
+let dragging=false,lastX=0,lastY=0;
+canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!dragging)return;root.rotation.y+=(e.clientX-lastX)*.012;camera.position.y=Math.max(1.8,Math.min(5,camera.position.y-(e.clientY-lastY)*.012));lastX=e.clientX;lastY=e.clientY});
+canvas.addEventListener('pointerup',()=>dragging=false);
+document.querySelector('#reset').onclick=()=>{root.rotation.y=0;camera.position.set(0,3.2,8.5);camera.lookAt(0,1.65,0)};
+document.querySelector('#home').onclick=()=>{root.rotation.y=0;camera.position.set(0,3.2,8.5);camera.lookAt(0,1.65,0)};
+document.querySelector('#front').onclick=()=>root.rotation.y=0;document.querySelector('#side').onclick=()=>root.rotation.y=Math.PI/2;document.querySelector('#back').onclick=()=>root.rotation.y=Math.PI;
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tabcontent').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab))});
+document.querySelectorAll('[data-face]').forEach(b=>b.onclick=()=>setFace(b.dataset.face));document.querySelectorAll('[data-pose]').forEach(b=>b.onclick=()=>setPose(b.dataset.pose));
+document.querySelector('#headSize').oninput=e=>{let v=+e.target.value;head.scale.setScalar(v);document.querySelector('#headVal').textContent=v.toFixed(2)};
+document.querySelector('#hairColor').onchange=e=>{M.hair.color.set(e.target.value);M.hair2.color.set(e.target.value).multiplyScalar(.8)};
+document.querySelector('#bg').onchange=e=>{scene.background=new THREE.Color(e.target.value);document.querySelector('.viewer').style.background=e.target.value};
+document.querySelector('#light').oninput=e=>{key.intensity=+e.target.value;document.querySelector('#lightVal').textContent=(+e.target.value).toFixed(2)};
+document.querySelector('#ratio').onchange=e=>{let v=e.target.value;document.querySelector('.viewer').style.aspectRatio=v==='portrait'?'9/16':v==='square'?'1/1':'16/9';resize()};
+document.querySelector('#play').onclick=()=>{playing=true;document.querySelector('#play').classList.add('active')};document.querySelector('#stop').onclick=()=>{playing=false;root.position.y=0;root.rotation.z=0;document.querySelector('#play').classList.remove('active')};
+document.querySelector('#shot').onclick=()=>{renderer.render(scene,camera);const a=document.createElement('a');a.download='Alya-3D-preview.png';a.href=renderer.domElement.toDataURL('image/png');a.click()};
+document.querySelector('#saveProject').onclick=()=>{const data={studio:'Alya AI Animation Studio',version:'0.1.0',character:'Alya 3D Voxel',expression:face,pose,headScale:head.scale.x,hairColor:M.hair.color.getHexString(),background:scene.background.getHexString(),rotation:root.rotation.y};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='alya-project.json';a.click();URL.revokeObjectURL(a.href)};
+function animate(){requestAnimationFrame(animate);const dt=clock.getDelta();if(playing){t+=dt;root.position.y=Math.abs(Math.sin(t*3))*.16;root.rotation.z=Math.sin(t*2)*.04;arms[0].rotation.z=2.3+Math.sin(t*4)*.15;arms[1].rotation.z=-2.3-Math.sin(t*4)*.15}else{root.position.y=0}renderer.render(scene,camera)}animate();
+setFace('happy');setPose('idle');
+</script>
+</body></html>
